@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-30
+- Ny: varje session visar sitt kr/p (pågående session, avslutade sessioner, historik och sessionsdetaljer). Saknas värdet i en grupp som annars räknar i kr står det "kr/p saknas"
+- Bump: SW-cache till v25
+
 ## 2026-11-05
 - Ny: session utan namn får dagens datum som namn (t.ex. "5/11"); datumet visas som platshållare i namnfältet
 - Ändrat: formprickarna under spelarnamnen har nu samma färgstyrka – äldre sessioner bleknar inte längre

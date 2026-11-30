@@ -303,6 +303,23 @@ export function renderTxHistory(txHistory, players) {
   }).join('');
 }
 
+// ===== KR PER POÄNG =====
+
+// Sessionens kr/p som text. Saknas värdet räknas sessionen som 0 kr, så det
+// sägs rakt ut – men bara i grupper där någon annan session har ett kr-värde.
+function sessionRateText(session, sessions) {
+  const pv = session._storedPointValue || session.pointValue;
+  if (pv > 0) return `${String(pv).replace('.', ',')} kr/p`;
+  const othersHaveRate = Object.values(sessions || {})
+    .some(s => (s._storedPointValue || s.pointValue) > 0);
+  return othersHaveRate ? 'kr/p saknas' : '';
+}
+
+function sessionRateHTML(session, sessions) {
+  const text = sessionRateText(session, sessions);
+  return text ? `<span class="session-rate">${text}</span>` : '';
+}
+
 // ===== ACTIVE SESSION PREVIEW =====
 
 export function renderActiveSessionPreview(sessions, players) {
@@ -325,7 +342,7 @@ export function renderActiveSessionPreview(sessions, players) {
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div>
         <div style="font-weight:600;color:var(--gold)">${escHtml(label)}</div>
-        <div style="font-size:13px;color:var(--text-muted)">${playerCount} spelare</div>
+        <div style="font-size:13px;color:var(--text-muted)">${playerCount} spelare ${sessionRateHTML(session, sessions)}</div>
       </div>
       <div style="font-size:12px;color:var(--text-muted)">Pågår ▶</div>
     </div>
@@ -422,6 +439,7 @@ export function renderHistory(sessions, players, entries) {
       <div class="history-item" data-session-id="${id}">
         <div class="history-item-header">
           <span class="history-item-name">${escHtml(label)}</span>
+          ${sessionRateHTML(s, sessions)}
           <span class="history-item-date">${date}</span>
         </div>
         ${totalsHtml ? `<div class="history-totals">${totalsHtml}</div>` : ''}
@@ -440,6 +458,7 @@ export function renderHistory(sessions, players, entries) {
 export function renderSessionDetail(session, entries, players) {
   const nameEl = document.getElementById('detail-session-name');
   nameEl.textContent = session.name || typeLabel(session.type);
+  nameEl.insertAdjacentHTML('beforeend', ` ${sessionRateHTML(session)}`);
 
   const deleteBtn = document.getElementById('btn-delete-session-detail');
   if (deleteBtn) deleteBtn.dataset.sessionId = session.id || '';
@@ -821,6 +840,7 @@ export function renderClosedSessionsOnDashboard(sessions, players, entries, show
       <div class="closed-session-item" data-session-id="${id}">
         <div class="history-item-header">
           <span class="history-item-name">${escHtml(label)}</span>
+          ${sessionRateHTML(s, sessions)}
           <span class="history-item-date">${date}</span>
           <button class="closed-session-delete" data-delete-session-id="${id}" title="Radera session" aria-label="Radera session">✕</button>
         </div>

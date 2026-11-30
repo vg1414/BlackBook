@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blackbook-v24';
+const CACHE_NAME = 'blackbook-v25';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
